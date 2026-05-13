@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#0f7a4b" />
+<title>Barangay Villamor Connect — One-Stop Community Hub</title>
+<meta name="description" content="ISO 9241-compliant Barangay Villamor (Cabarroguis, Quirino) one-stop community app: alerts, services, reports, directory, health, and more." />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<!-- ============= TOP BAR ============= -->
+<header class="app-topbar" role="banner">
+  <div class="container-fluid d-flex align-items-center gap-2 py-2">
+    <button class="btn btn-icon d-lg-none" id="btnMenu" aria-label="Open menu" aria-controls="sideNav" aria-expanded="false">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+    <div class="brand d-flex align-items-center gap-2">
+      <div class="brand-mark" aria-hidden="true">BV</div>
+      <div class="brand-text">
+        <strong>Barangay Villamor</strong>
+        <small>Cabarroguis · Quirino</small>
+      </div>
+    </div>
+
+    <div class="search-wrap ms-lg-4 flex-grow-1 d-none d-md-block">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input id="globalSearch" type="search" class="form-control" placeholder="Search services, hotlines, alerts…" aria-label="Search the app" />
+      <kbd class="d-none d-lg-inline">/</kbd>
+    </div>
+
+    <div class="ms-auto d-flex align-items-center gap-1">
+      <span id="netPill" class="status-pill" role="status" aria-live="polite" title="Connection status">
+        <span class="dot"></span><span class="lbl">Online</span>
+      </span>
+      <button class="btn btn-icon" id="btnTheme" aria-label="Toggle dark mode" title="Toggle theme">
+        <i class="bi bi-moon-stars" aria-hidden="true"></i>
+      </button>
+      <button class="btn btn-icon position-relative" id="btnNotif" aria-label="Notifications" data-bs-toggle="offcanvas" data-bs-target="#notifPanel">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        <span id="notifBadge" class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill">0</span>
+      </button>
+      <button class="btn btn-emergency d-none d-sm-inline-flex" id="btnSOS" aria-label="Emergency SOS">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><span>SOS</span>
+      </button>
+    </div>
+  </div>
+  <div class="ticker" aria-label="Latest announcements">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+</header>
+
+<div class="app-shell">
+  <!-- ============= SIDE NAV ============= -->
+  <nav id="sideNav" class="side-nav" aria-label="Primary navigation">
+    <div class="side-inner">
+      <ul class="nav-list" role="list">
+        <li><a href="#home" class="nav-link active" data-route="home"><i class="bi bi-house-door"></i><span>Home</span></a></li>
+        <li><a href="#alerts" class="nav-link" data-route="alerts"><i class="bi bi-broadcast"></i><span>Alerts</span></a></li>
+        <li><a href="#services" class="nav-link" data-route="services"><i class="bi bi-file-earmark-text"></i><span>e-Services</span></a></li>
+        <li><a href="#report" class="nav-link" data-route="report"><i class="bi bi-megaphone"></i><span>Report Incident</span></a></li>
+        <li><a href="#directory" class="nav-link" data-route="directory"><i class="bi bi-telephone"></i><span>Hotlines</span></a></li>
+        <li><a href="#officials" class="nav-link" data-route="officials"><i class="bi bi-people"></i><span>Officials</span></a></li>
+        <li><a href="#health" class="nav-link" data-route="health"><i class="bi bi-heart-pulse"></i><span>Health Center</span></a></li>
+        <li><a href="#evac" class="nav-link" data-route="evac"><i class="bi bi-geo-alt"></i><span>Evac Map</span></a></li>
+        <li><a href="#calendar" class="nav-link" data-route="calendar"><i class="bi bi-calendar-event"></i><span>Events</span></a></li>
+        <li><a href="#announcements" class="nav-link" data-route="announcements"><i class="bi bi-newspaper"></i><span>News</span></a></li>
+        <li><a href="#jobs" class="nav-link" data-route="jobs"><i class="bi bi-briefcase"></i><span>Jobs / Livelihood</span></a></li>
+        <li><a href="#market" class="nav-link" data-route="market"><i class="bi bi-shop"></i><span>Community Market</span></a></li>
+        <li><a href="#blotter" class="nav-link" data-route="blotter"><i class="bi bi-shield-exclamation"></i><span>Blotter</span></a></li>
+        <li><a href="#suggestions" class="nav-link" data-route="suggestions"><i class="bi bi-chat-left-quote"></i><span>Suggestions</span></a></li>
+        <li><a href="#about" class="nav-link" data-route="about"><i class="bi bi-info-circle"></i><span>About</span></a></li>
+      </ul>
+      <div class="side-footer">
+        <small class="text-muted">v1.0 · Offline-ready</small>
+      </div>
+    </div>
+  </nav>
+  <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
+
+  <!-- ============= MAIN ============= -->
+  <main id="main" class="app-main" tabindex="-1">
+
+    <!-- ===== HOME ===== -->
+    <section data-view="home" class="view active">
+      <div class="hero">
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="hero-content">
+          <span class="eyebrow"><i class="bi bi-geo-alt-fill"></i> Villamor, Cabarroguis, Quirino 3400</span>
+          <h1>Mabuhay! Your one-stop barangay hub.</h1>
+          <p>Access alerts, request documents, report incidents, and reach officials—anytime, anywhere, even offline.</p>
+          <div class="hero-cta">
+            <a href="#services" class="btn btn-primary btn-lg" data-route="services"><i class="bi bi-file-earmark-plus"></i> Request a Document</a>
+            <a href="#report" class="btn btn-outline-light btn-lg" data-route="report"><i class="bi bi-megaphone"></i> Report Incident</a>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-card"><i class="bi bi-cloud-sun"></i><div><b id="wxTemp">—</b><small id="wxDesc">Weather</small></div></div>
+          <div class="meta-card"><i class="bi bi-people-fill"></i><div><b>4,820</b><small>Residents</small></div></div>
+          <div class="meta-card"><i class="bi bi-shield-check"></i><div><b id="alertCount">0</b><small>Active alerts</small></div></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Quick actions</h2>
+      <div class="quick-grid">
+        <a href="#services" data-route="services" class="qa qa-1"><i class="bi bi-file-earmark-text"></i><span>Brgy. Clearance</span></a>
+        <a href="#services" data-route="services" class="qa qa-2"><i class="bi bi-house-check"></i><span>Residency</span></a>
+        <a href="#services" data-route="services" class="qa qa-3"><i class="bi bi-person-badge"></i><span>Indigency</span></a>
+        <a href="#services" data-route="services" class="qa qa-4"><i class="bi bi-briefcase"></i><span>Business Permit</span></a>
+        <a href="#report" data-route="report" class="qa qa-5"><i class="bi bi-exclamation-octagon"></i><span>Report</span></a>
+        <a href="#directory" data-route="directory" class="qa qa-6"><i class="bi bi-telephone-forward"></i><span>Hotlines</span></a>
+        <a href="#health" data-route="health" class="qa qa-7"><i class="bi bi-heart-pulse"></i><span>Health</span></a>
+        <a href="#evac" data-route="evac" class="qa qa-8"><i class="bi bi-geo-alt"></i><span>Evac Map</span></a>
+      </div>
+
+      <div class="row g-3 mt-1">
+        <div class="col-12 col-lg-7">
+          <div class="card-soft">
+            <div class="card-soft-head">
+              <h3><i class="bi bi-broadcast text-danger"></i> Active Alerts</h3>
+              <a href="#alerts" data-route="alerts" class="link-arrow">View all <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div id="homeAlerts" class="stack"></div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-5">
+          <div class="card-soft">
+            <div class="card-soft-head"><h3><i class="bi bi-newspaper text-primary"></i> Latest News</h3>
+              <a href="#announcements" data-route="announcements" class="link-arrow">All <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div id="homeNews" class="stack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ALERTS ===== -->
+    <section data-view="alerts" class="view">
+      <div class="page-head">
+        <h1><i class="bi bi-broadcast"></i> Disaster & Public Alerts</h1>
+        <p>Real-time advisories from BDRRMC. Filter by category for clarity.</p>
+      </div>
+      <div class="filters" role="tablist" aria-label="Alert filters">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="typhoon"><i class="bi bi-cloud-rain-heavy"></i> Typhoon</button>
+        <button class="chip" data-filter="flood"><i class="bi bi-water"></i> Flood</button>
+        <button class="chip" data-filter="quake"><i class="bi bi-activity"></i> Earthquake</button>
+        <button class="chip" data-filter="fire"><i class="bi bi-fire"></i> Fire</button>
+        <button class="chip" data-filter="health"><i class="bi bi-bandaid"></i> Health</button>
+        <button class="chip" data-filter="power"><i class="bi bi-lightning-charge"></i> Power/Water</button>
+      </div>
+      <div id="alertList" class="stack"></div>
+    </section>
+
+    <!-- ===== SERVICES ===== -->
+    <section data-view="services" class="view">
+      <div class="page-head">
+        <h1><i class="bi bi-file-earmark-text"></i> e-Services</h1>
+        <p>Request documents online. Pick up at the Barangay Hall once approved.</p>
+      </div>
+      <div class="row g-3" id="serviceCards"></div>
+
+      <div class="card-soft mt-3">
+        <div class="card-soft-head"><h3><i class="bi bi-clock-history"></i> My Requests</h3></div>
+        <div id="myReqList" class="stack"></div>
+      </div>
+    </section>
+
+    <!-- ===== REPORT ===== -->
+    <section data-view="report" class="view">
+      <div class="page-head">
+        <h1><i class="bi bi-megaphone"></i> Report an Incident</h1>
+        <p>Describe what happened. Reports are queued offline and sent automatically when online.</p>
+      </div>
+      <form id="reportForm" class="form-card" novalidate>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="rpType">Type <span aria-hidden="true">*</span></label>
+            <select id="rpType" class="form-select" required>
+              <option value="">Choose…</option>
+              <option>Flood</option><option>Fire</option><option>Accident</option>
+              <option>Crime</option><option>Power outage</option><option>Water issue</option>
+              <option>Stray animal</option><option>Health emergency</option><option>Other</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="rpUrg">Urgency</label>
+            <select id="rpUrg" class="form-select">
+              <option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="rpDesc">Description <span aria-hidden="true">*</span></label>
+            <textarea id="rpDesc" class="form-control" rows="4" maxlength="600" required placeholder="What happened? Be brief and specific."></textarea>
+            <small class="text-muted"><span id="rpCount">0</span>/600</small>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="rpName">Your name (optional)</label>
+            <input id="rpName" class="form-control" maxlength="80" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="rpPhone">Contact (optional)</label>
+            <input id="rpPhone" type="tel" class="form-control" maxlength="20" inputmode="tel" />
+          </div>
+          <div class="col-12">
+            <button type="button" id="btnGeo" class="btn btn-outline-primary"><i class="bi bi-geo-alt"></i> Use my location</button>
+            <span id="geoText" class="ms-2 small text-muted">No location attached</span>
+          </div>
+          <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Submit Report</button>
+            <button type="reset" class="btn btn-outline-secondary">Clear</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== DIRECTORY ===== -->
+    <section data-view="directory" class="view">
+      <div class="page-head">
+        <h1><i class="bi bi-telephone"></i> Emergency Hotlines</h1>
+        <p>One-tap dial. Works offline.</p>
+      </div>
+      <div id="dirList" class="hotline-grid"></div>
+    </section>
+
+    <!-- ===== OFFICIALS ===== -->
+    <section data-view="officials" class="view">
+      <div class="page-head">
+        <h1><i class="bi bi-people"></i> Barangay Officials</h1>
+        <p>Your elected leaders for 2023–2025.</p>
+      </div>
+      <div id="officialsGrid" class="row g-3"></div>
+    </section>
+
+    <!-- ===== HEALTH ===== -->
+    <section data-view="health" class="view">
+      <div class="page-head"><h1><i class="bi bi-heart-pulse"></i> Health Center</h1>
+        <p>Schedules, immunization, and wellness programs.</p>
+      </div>
+      <div class="row g-3">
+        <div class="col-12 col-md-6"><div class="info-tile"><i class="bi bi-clock"></i><div><b>Clinic Hours</b><span>Mon–Fri · 8:00 AM – 5:00 PM</span></div></div></div>
+        <div class="col-12 col-md-6"><div class="info-tile"><i class="bi bi-syringe"></i><div><b>Immunization Day</b><span>Every Wednesday · 9:00 AM</span></div></div></div>
+        <div class="col-12 col-md-6"><div class="info-tile"><i class="bi bi-droplet-half"></i><div><b>Blood Pressure Check</b><span>Walk-in · Free</span></div></div></div>
+        <div class="col-12 col-md-6"><div class="info-tile"><i class="bi bi-person-hearts"></i><div><b>Senior Citizen Day</b><span>Every 1st Friday</span></div></div></div>
+      </div>
+      <h2 class="section-title mt-4">Book a consultation</h2>
+      <form id="healthForm" class="form-card">
+        <div class="row g-3">
+          <div class="col-12 col-md-6"><label class="form-label" for="hName">Full name</label><input id="hName" class="form-control" maxlength="80" required></div>
+          <div class="col-12 col-md-3"><label class="form-label" for="hDate">Date</label><input id="hDate" type="date" class="form-control" required></div>
+          <div class="col-12 col-md-3"><label class="form-label" for="hSlot">Slot</label>
+            <select id="hSlot" class="form-select"><option>8:00 AM</option><option>10:00 AM</option><option>1:00 PM</option><option>3:00 PM</option></select>
+          </div>
+          <div class="col-12"><label class="form-label" for="hReason">Reason</label><textarea id="hReason" class="form-control" rows="3" maxlength="300"></textarea></div>
+          <div class="col-12"><button class="btn btn-primary"><i class="bi bi-calendar-check"></i> Book Appointment</button></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== EVAC MAP ===== -->
+    <section data-view="evac" class="view">
+      <div class="page-head"><h1><i class="bi bi-geo-alt"></i> Evacuation Centers</h1>
+        <p>Designated safe zones during disasters.</p>
+      </div>
+      <div id="evacGrid" class="row g-3"></div>
+    </section>
+
+    <!-- ===== CALENDAR ===== -->
+    <section data-view="calendar" class="view">
+      <div class="page-head"><h1><i class="bi bi-calendar-event"></i> Community Events</h1>
+        <p>Upcoming activities, meetings, and fiestas.</p>
+      </div>
+      <div id="eventsList" class="stack"></div>
+    </section>
+
+    <!-- ===== ANNOUNCEMENTS ===== -->
+    <section data-view="announcements" class="view">
+      <div class="page-head"><h1><i class="bi bi-newspaper"></i> News & Announcements</h1></div>
+      <div id="newsList" class="stack"></div>
+    </section>
+
+    <!-- ===== JOBS ===== -->
+    <section data-view="jobs" class="view">
+      <div class="page-head"><h1><i class="bi bi-briefcase"></i> Jobs & Livelihood</h1>
+        <p>Local opportunities and skills training.</p>
+      </div>
+      <div id="jobsList" class="row g-3"></div>
+    </section>
+
+    <!-- ===== MARKET ===== -->
+    <section data-view="market" class="view">
+      <div class="page-head"><h1><i class="bi bi-shop"></i> Community Market</h1>
+        <p>Goods and services from your neighbors.</p>
+      </div>
+      <div id="marketGrid" class="row g-3"></div>
+    </section>
+
+    <!-- ===== BLOTTER ===== -->
+    <section data-view="blotter" class="view">
+      <div class="page-head"><h1><i class="bi bi-shield-exclamation"></i> Blotter Request</h1>
+        <p>Request a blotter entry confidentially. A barangay tanod will follow up.</p>
+      </div>
+      <form id="blotterForm" class="form-card">
+        <div class="row g-3">
+          <div class="col-12 col-md-6"><label class="form-label" for="bName">Complainant</label><input id="bName" class="form-control" required maxlength="80"></div>
+          <div class="col-12 col-md-6"><label class="form-label" for="bResp">Respondent (if any)</label><input id="bResp" class="form-control" maxlength="80"></div>
+          <div class="col-12"><label class="form-label" for="bIncident">Incident details</label><textarea id="bIncident" class="form-control" rows="4" maxlength="600" required></textarea></div>
+          <div class="col-12"><button class="btn btn-primary"><i class="bi bi-send"></i> Submit Confidentially</button></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== SUGGESTIONS ===== -->
+    <section data-view="suggestions" class="view">
+      <div class="page-head"><h1><i class="bi bi-chat-left-quote"></i> Suggestions & Feedback</h1></div>
+      <form id="sugForm" class="form-card">
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label" for="sMsg">Your suggestion</label><textarea id="sMsg" class="form-control" rows="4" maxlength="500" required></textarea></div>
+          <div class="col-12 d-flex align-items-center gap-2">
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="sAnon" checked><label class="form-check-label" for="sAnon">Submit anonymously</label></div>
+            <button class="btn btn-primary ms-auto"><i class="bi bi-send"></i> Send</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section data-view="about" class="view">
+      <div class="page-head"><h1><i class="bi bi-info-circle"></i> About</h1></div>
+      <div class="card-soft">
+        <h3>Barangay Villamor</h3>
+        <p class="mb-1"><b>Address:</b> Villamor, Cabarroguis, Quirino 3400</p>
+        <p class="mb-1"><b>Barangay Captain:</b> Hon. Greggy John S. Dela Peña</p>
+        <p class="mb-3"><b>Hours:</b> Mon–Fri · 8:00 AM – 5:00 PM</p>
+        <hr>
+        <h4>Accessibility (ISO 9241)</h4>
+        <ul>
+          <li>Skip-to-content link, ARIA landmarks, live region for status</li>
+          <li>Touch targets ≥ 44×44 px, focus-visible rings</li>
+          <li>High-contrast and dark themes, reduced-motion support</li>
+          <li>Operates fully offline; queued actions auto-sync</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Bottom mobile nav -->
+<nav class="bottom-nav d-lg-none" aria-label="Quick navigation">
+  <a href="#home" data-route="home" class="active"><i class="bi bi-house-door"></i><span>Home</span></a>
+  <a href="#alerts" data-route="alerts"><i class="bi bi-broadcast"></i><span>Alerts</span></a>
+  <button id="btnSOS2" class="sos-btn" aria-label="Emergency SOS"><i class="bi bi-exclamation-triangle-fill"></i></button>
+  <a href="#services" data-route="services"><i class="bi bi-file-earmark-text"></i><span>Services</span></a>
+  <a href="#directory" data-route="directory"><i class="bi bi-telephone"></i><span>Hotlines</span></a>
+</nav>
+
+<!-- Notifications panel -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="notifPanel" aria-labelledby="notifTitle">
+  <div class="offcanvas-header">
+    <h5 id="notifTitle"><i class="bi bi-bell"></i> Notifications</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body" id="notifBody"></div>
+</div>
+
+<!-- SOS modal -->
+<div class="modal fade" id="sosModal" tabindex="-1" aria-labelledby="sosTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content sos-modal">
+      <div class="modal-header">
+        <h5 class="modal-title" id="sosTitle"><i class="bi bi-exclamation-triangle-fill text-danger"></i> Emergency SOS</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Tap a service to call immediately. Stay calm; speak clearly.</p>
+        <div class="d-grid gap-2">
+          <a class="btn btn-danger btn-lg" href="tel:911"><i class="bi bi-telephone-fill"></i> 911 — National Emergency</a>
+          <a class="btn btn-outline-danger btn-lg" href="tel:117"><i class="bi bi-shield"></i> 117 — PNP</a>
+          <a class="btn btn-outline-danger btn-lg" href="tel:160"><i class="bi bi-fire"></i> 160 — Bureau of Fire</a>
+          <a class="btn btn-outline-primary btn-lg" href="tel:+6378"><i class="bi bi-heart-pulse"></i> Brgy. Health Emergency</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Live region for screen readers -->
+<div id="srLive" class="visually-hidden" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js" defer></script>
+</body>
+</html>
